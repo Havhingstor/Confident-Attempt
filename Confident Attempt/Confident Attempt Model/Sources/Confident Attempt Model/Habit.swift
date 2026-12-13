@@ -21,7 +21,7 @@ public enum HabitsSchemaV1: VersionedSchema {
 
         private var dayDefaultInternal: UInt?
 
-        private var firstDayData: Data = Data()
+        var firstDayData: Data = Data()
 
         @Transient
         private var dayResultsCache: [DateComponents: UInt] = [:]
@@ -127,6 +127,10 @@ public enum HabitsSchemaV1: VersionedSchema {
                 logger().info("No completions set for any days, first day is set to today.")
                 firstDay = .now
             }
+        }
+
+        var firstDayDataHash: Int {
+            firstDayData.hashValue
         }
 
         public var dayDefault: UInt {

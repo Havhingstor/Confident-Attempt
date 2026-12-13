@@ -124,16 +124,16 @@ struct StoredEval: CustomStringConvertible {
     var to: DateComponents
     var dayResultsHash: Int
     var goal: CompletionGoal
-    var firstDay: DateComponents
+    var firstDayDataHash: Int
     var dayDefault: UInt
     var value: Double
 
-    init(from: CalculationStart, to: DateComponents, dayResultsHash: Int, goal: CompletionGoal, firstDay: DateComponents, dayDefault: UInt) {
+    init(from: CalculationStart, to: DateComponents, dayResultsHash: Int, goal: CompletionGoal, firstDayDataHash: Int, dayDefault: UInt) {
         self.from = from
         self.to = to
         self.dayResultsHash = dayResultsHash
         self.goal = goal
-        self.firstDay = firstDay
+        self.firstDayDataHash = firstDayDataHash
         self.dayDefault = dayDefault
         self.value = 0
     }
@@ -143,12 +143,12 @@ struct StoredEval: CustomStringConvertible {
             to.cleanEq(other.to) &&
             dayResultsHash == other.dayResultsHash &&
             goal == other.goal &&
-            firstDay.cleanEq(other.firstDay) &&
+            firstDayDataHash == other.firstDayDataHash &&
             dayDefault == other.dayDefault
     }
 
     var description: String {
-        "(from: \(from), to: \(to), dayResultsHash: \(dayResultsHash), goal: \(goal), firstDay: \(firstDay), dayDefault: \(dayDefault), value: \(value))"
+        "(from: \(from), to: \(to), dayResultsHash: \(dayResultsHash), goal: \(goal), firstDayDataHash: \(firstDayDataHash), dayDefault: \(dayDefault), value: \(value))"
     }
 }
 
@@ -184,10 +184,10 @@ struct StoredPrediction: CustomStringConvertible {
     var dayResultsHash: Int
     var limit: UInt?
     var dayDefault: UInt
-    var firstDay: DateComponents
+    var firstDayDataHash: Int
     var value: (DateComponents?, DateComponents?)
 
-    init(referenceDate: DateComponents, start: CalculationStart, yellowRatio: Double, goal: CompletionGoal, dayResultsHash: Int, limit: UInt?, dayDefault: UInt, firstDay: DateComponents) {
+    init(referenceDate: DateComponents, start: CalculationStart, yellowRatio: Double, goal: CompletionGoal, dayResultsHash: Int, limit: UInt?, dayDefault: UInt, firstDayDataHash: Int) {
         self.referenceDate = referenceDate
         self.start = start
         self.yellowRatio = yellowRatio
@@ -195,7 +195,7 @@ struct StoredPrediction: CustomStringConvertible {
         self.dayResultsHash = dayResultsHash
         self.limit = limit
         self.dayDefault = dayDefault
-        self.firstDay = firstDay
+        self.firstDayDataHash = firstDayDataHash
         self.value = (nil, nil)
     }
 
@@ -207,10 +207,10 @@ struct StoredPrediction: CustomStringConvertible {
             dayResultsHash == other.dayResultsHash &&
             limit == other.limit &&
             dayDefault == other.dayDefault &&
-            firstDay == other.firstDay
+            firstDayDataHash == other.firstDayDataHash
     }
 
     var description: String {
-        "(referenceDate: \(referenceDate), start: \(start), yellowRatio: \(yellowRatio), goal: \(goal), dayResultsHash: \(dayResultsHash), limit: \(limit, default: "N/A"), dayDefault: \(dayDefault), firstDay: \(firstDay), value: \(value))"
+        "(referenceDate: \(referenceDate), start: \(start), yellowRatio: \(yellowRatio), goal: \(goal), dayResultsHash: \(dayResultsHash), limit: \(limit, default: "N/A"), dayDefault: \(dayDefault), firstDayDataHash: \(firstDayDataHash), value: \(value))"
     }
 }

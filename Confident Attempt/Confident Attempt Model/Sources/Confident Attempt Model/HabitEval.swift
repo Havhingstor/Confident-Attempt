@@ -66,7 +66,7 @@ public extension Habit {
         // Generate manually (don't use the stored hash) because we need to make sure it actually loaded the most recent changes
         let dayResults = dayResults
         let dayResultsHash = dayResults.hashValue
-        var base = StoredEval(from: from, to: to, dayResultsHash: dayResultsHash, goal: goal, firstDay: calculateFirstDay(), dayDefault: dayDefault)
+        var base = StoredEval(from: from, to: to, dayResultsHash: dayResultsHash, goal: goal, firstDayDataHash: firstDayDataHash, dayDefault: dayDefault)
         
         if let storedEval, storedEval.equalsBase(base) {
             return storedEval
@@ -82,7 +82,9 @@ public extension Habit {
         
         calculatedTotalEval = true
         
-        fillStoredEval(&base, dayResults)
+        let firstDay = calculateFirstDay()
+        
+        fillStoredEval(&base, dayResults, firstDay)
         
         return base
     }
@@ -100,7 +102,7 @@ public extension Habit {
     private func calculateFutureEvalsInternal(referenceDate: DateComponents, start: CalculationStart, yellowRatio: Double) -> StoredPrediction {
         let dayResults = dayResults
         var base = StoredPrediction(referenceDate: referenceDate, start: start, yellowRatio: yellowRatio, goal: goal,
-                                    dayResultsHash: dayResults.hashValue, limit: limit, dayDefault: dayDefault, firstDay: calculateFirstDay())
+                                    dayResultsHash: dayResults.hashValue, limit: limit, dayDefault: dayDefault, firstDayDataHash: firstDayDataHash)
         
         if let storedPrediction,
            storedPrediction.equalsBase(base)
@@ -118,7 +120,9 @@ public extension Habit {
         
         calculatedDayEval = true
         
-        fillStoredPrediction(&base, dayResults)
+        let firstDay = calculateFirstDay()
+
+        fillStoredPrediction(&base, dayResults, firstDay)
         
         return base
     }
@@ -142,8 +146,8 @@ private func fillStoredDayEval(_ base: inout StoredDayEval) {
 
 // MARK: - Total Eval Outside
 
-private func fillStoredEval(_ base: inout StoredEval, _ dayResults: [DateComponents: UInt]) {
-    let (totalGoal, beforeStart) = getExpectedOutside(base.from, base.to, base.goal, dayResults, base.firstDay)
+private func fillStoredEval(_ base: inout StoredEval, _ dayResults: [DateComponents: UInt], _ firstDay: DateComponents) {
+    let (totalGoal, beforeStart) = getExpectedOutside(base.from, base.to, base.goal, dayResults, firstDay)
     
     guard let totalGoal else {
         logger().error("Couldn't calculate goal. Returning Evaluation 0")
@@ -157,7 +161,7 @@ private func fillStoredEval(_ base: inout StoredEval, _ dayResults: [DateCompone
 
 // MARK: - Future Eval Outside
 
-private func fillStoredPrediction(_ base: inout StoredPrediction, _ dayResults: [DateComponents: UInt]) {
+private func fillStoredPrediction(_ base: inout StoredPrediction, _ dayResults: [DateComponents: UInt], _ firstDay: DateComponents) {
     var resultYellow = DateComponents?(nil)
     var resultGreen = DateComponents?(nil)
     
@@ -167,7 +171,6 @@ private func fillStoredPrediction(_ base: inout StoredPrediction, _ dayResults: 
     let limit = base.limit
     let yellowRatio = base.yellowRatio
     let dayDefault = base.dayDefault
-    let firstDay = base.firstDay
     
     guard var (beforeStart, fdEffect) = getDayBeforeEvalStartOutside(start, referenceDate, dayResults, firstDay) else { return }
     var currentEndDate = referenceDate
