@@ -80,7 +80,7 @@ public enum HabitsSchemaV1: VersionedSchema {
                         dayResultsCache = try JSONDecoder().decode([DateComponents: UInt].self, from: dayResultsInternal)
                         dayResultsHash = dayResultsInternal.hashValue
                     } catch {
-                        logger().error("Couldn't decode day results: \(error)")
+                        logger().error("Couldn't decode day results: \(sen(error))")
                     }
                 }
                 return dayResultsCache
@@ -91,7 +91,7 @@ public enum HabitsSchemaV1: VersionedSchema {
                     dayResultsInternal = try JSONEncoder().encode(dayResultsCache)
                     dayResultsHash = dayResultsInternal.hashValue
                 } catch {
-                    logger().error("Couldn't encode day results: \(error)")
+                    logger().error("Couldn't encode day results: \(sen(error))")
                 }
             }
         }
@@ -107,7 +107,7 @@ public enum HabitsSchemaV1: VersionedSchema {
                 do {
                     return try JSONDecoder().decode(DateComponents.self, from: firstDayData)
                 } catch {
-                    logger().error("Couldn't decode first day: \(error)")
+                    logger().error("Couldn't decode first day: \(sen(error))")
                     return .now
                 }
             }
@@ -115,7 +115,7 @@ public enum HabitsSchemaV1: VersionedSchema {
                 do {
                     firstDayData = try JSONEncoder().encode(newValue)
                 } catch {
-                    logger().error("Couldn't encode first day: \(error)")
+                    logger().error("Couldn't encode first day: \(sen(error))")
                 }
             }
         }
@@ -217,6 +217,9 @@ extension Habit: Codable {
         return true
     }
 
+    /// Set the limit and goal number.
+    /// For days whose number of completions is above the new limit the number of completions is reduced to the new limit.
+    /// Use `checkNewLimit` to find out for how many days this applies.
     public func setLimitAndGoal(lim limit: UInt?, goal: CompletionGoal) {
         guard Self.testValues(limit: limit, goal: goal) else { return }
         if let limit,
@@ -247,6 +250,8 @@ extension Habit: Codable {
         getDayOutside(day, dayResults, dayDefault)
     }
 
+    /// Sets the given day's completion to the given value.
+    /// If the value is above the limit for this habit, it is set to the limit.
     public func setDay(_ day: DateComponents, to: UInt) {
         switch limit {
         case let .some(limit) where to > limit:

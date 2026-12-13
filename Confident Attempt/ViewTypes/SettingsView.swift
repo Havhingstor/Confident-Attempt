@@ -101,11 +101,11 @@ struct SettingsView: View {
             .fileExporter(isPresented: $showExportDialog, document: viewModel.getAsFile(context: modelContext), contentType: .json, defaultFilename: "ConfidentAttemptExport.json") { result in
                 switch result {
                 case let .success(success):
-                    logger().info("Saving Success: Saved to \(success.absoluteString)")
+                    logger().info("Saving Success: Saved to \(sen(success.absoluteString))")
                     ioTitle = "settings.export.success"
                     showIOAlert = true
                 case let .failure(failure):
-                    logger().error("Couldn't save: \(failure)")
+                    logger().error("Couldn't save: \(sen(failure))")
                     ioTitle = "settings.export.fail.save-\(failure.localizedDescription)"
                     showIOAlert = true
                 }
@@ -116,7 +116,7 @@ struct SettingsView: View {
                     importURL = directory
                     showImportMarkDialog = true
                 case let .failure(error):
-                    logger().error("Can't import file: \(error)")
+                    logger().error("Can't import file: \(sen(error))")
                     ioTitle = "settings.import.fail-\(error.localizedDescription)"
                     showIOAlert = true
                 }

@@ -169,7 +169,7 @@ extension HabitRowView {
             do {
                 try context.save()
             } catch let err {
-                logger().error("Can't save model context at the moment: \(err)")
+                logger().error("Can't save model context at the moment: \(sen(err))")
             }
         }
 
@@ -180,7 +180,7 @@ extension HabitRowView {
             do {
                 try context.save()
             } catch let err {
-                logger().error("Can't save model context at the moment: \(err)")
+                logger().error("Can't save model context at the moment: \(sen(err))")
             }
         }
 
@@ -191,7 +191,7 @@ extension HabitRowView {
             do {
                 try context.save()
             } catch let err {
-                logger().error("Can't save model context at the moment: \(err)")
+                logger().error("Can't save model context at the moment: \(sen(err))")
             }
         }
 

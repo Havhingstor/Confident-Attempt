@@ -170,7 +170,7 @@ extension ContentView {
                     do {
                         try await notificationCentre.add(request)
                     } catch {
-                        logger().error("Can't add notification, an error occurred: \(error)!")
+                        logger().error("Can't add notification, an error occurred: \(sen(error))!")
                         alertText = "root.notification-fail-\(error.localizedDescription)"
                         alertShown = true
                     }
@@ -222,7 +222,7 @@ extension ContentView {
             do {
                 try modelContext.save()
             } catch let err {
-                logger().error("Can't save model context at the moment: \(err)")
+                logger().error("Can't save model context at the moment: \(sen(err))")
             }
         }
 

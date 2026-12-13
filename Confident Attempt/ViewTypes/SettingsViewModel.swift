@@ -137,7 +137,7 @@ extension SettingsView {
             do {
                 habits = try context.fetch(descriptor)
             } catch let e {
-                logger().error("Error when fetching habits before converting: \(e)")
+                logger().error("Error when fetching habits before converting: \(sen(e))")
                 ioError = "settings.export.fail.fetch-\(e.localizedDescription)"
                 ioErrorShown = true
                 return nil
@@ -146,7 +146,7 @@ extension SettingsView {
             do {
                 return try HabitListFile(values: habits)
             } catch let e {
-                logger().error("Error when converting habits to JSON: \(e)")
+                logger().error("Error when converting habits to JSON: \(sen(e))")
                 ioError = "settings.export.fail.encoding-\(e.localizedDescription)"
                 ioErrorShown = true
                 return nil
@@ -159,7 +159,7 @@ extension SettingsView {
             do {
                 data = try Data(contentsOf: url)
             } catch let e {
-                logger().error("Can't load file: \(e)")
+                logger().error("Can't load file: \(sen(e))")
                 ioError = "settings.import.fail.load-\(e.localizedDescription)"
                 ioErrorShown = true
                 return
@@ -167,7 +167,7 @@ extension SettingsView {
             do {
                 habits = try JSONDecoder().decode([Habit].self, from: data)
             } catch let e {
-                logger().error("Can't decode habits: \(e)")
+                logger().error("Can't decode habits: \(sen(e))")
                 ioError = "settings.import.fail.decode-\(e.localizedDescription)"
                 ioErrorShown = true
                 return
@@ -188,7 +188,7 @@ extension SettingsView {
             do {
                 try context.save()
             } catch let e {
-                logger().error("Can't store habits: \(e)")
+                logger().error("Can't store habits: \(sen(e))")
                 ioError = "settings.import.fail.store-\(e.localizedDescription)"
                 ioErrorShown = true
                 return

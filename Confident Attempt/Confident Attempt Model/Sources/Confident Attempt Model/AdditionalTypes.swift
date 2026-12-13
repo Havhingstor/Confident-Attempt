@@ -9,13 +9,15 @@ public enum CompletionGoal: Codable, Equatable {
     public func getAsDaily(forDate: DateComponents) -> Double {
         switch self {
         case let .daily(number):
-            Double(number)
+            return Double(number)
         case let .weekly(number):
-            Double(number) / 7.0
+            return Double(number) / 7.0
         case let .monthly(number):
-            Double(number) / Double(forDate.daysInMonth())
+            let days = Double(forDate.daysInMonth())
+            return Double(number) / (days != 0 ? days : 31)
         case let .yearly(number):
-            Double(number) / Double(forDate.daysInYear())
+            let days = Double(forDate.daysInYear())
+            return Double(number) / (days != 0 ? days : 365)
         }
     }
 
@@ -70,7 +72,7 @@ public enum CalculationStart: Codable, Equatable {
         case let .days(number):
             DateComponents(day: -Int(number))
         case let .weeks(number):
-            DateComponents(day: -Int(number * 7))
+                DateComponents(day: -Int(number * 7))
         case let .months(number):
             DateComponents(month: -Int(number))
         case let .years(number):

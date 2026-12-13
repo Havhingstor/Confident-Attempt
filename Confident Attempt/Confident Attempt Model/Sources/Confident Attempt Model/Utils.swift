@@ -99,6 +99,60 @@ extension FixedWidthInteger {
             return result.partialValue
         }
     }
+    
+    func addSat(_ other: Self) -> Self {
+        let result = addingReportingOverflow(other)
+        
+        if result.overflow {
+            if other > 0 {
+                return Self.max
+            } else {
+                return Self.min
+            }
+        } else {
+            return result.partialValue
+        }
+    }
+    
+    mutating func addSatInt(_ other: Self) {
+        self = addSat(other)
+    }
+    
+    func subSat(_ other: Self) -> Self {
+        let result = subtractingReportingOverflow(other)
+        
+        if result.overflow {
+            if other > 0 {
+                return Self.min
+            } else {
+                return Self.max
+            }
+        } else {
+            return result.partialValue
+        }
+    }
+    
+    mutating func subSatInt(_ other: Self) {
+        self = subSat(other)
+    }
+    
+    func mulSat(_ other: Self) -> Self {
+        let result = multipliedReportingOverflow(by: other)
+        
+        if result.overflow {
+            if (other > 0) == (self > 0) {
+                return Self.max
+            } else {
+                return Self.min
+            }
+        } else {
+            return result.partialValue
+        }
+    }
+    
+    mutating func mulSatInt(_ other: Self) {
+        self = mulSat(other)
+    }
 }
 
 extension Int? {
@@ -111,4 +165,25 @@ extension Int? {
 
 func logger(_ category: String = "Habit") -> Logger {
     Logger(subsystem: "de.pschuetz.ConfidentAttempt", category: category)
+}
+
+public struct SensitiveString: CustomStringConvertible {
+    fileprivate var value: any CustomStringConvertible
+    
+    public var description: String {
+#if DEBUG
+        value.description
+#else
+        "*Sensitive Information*"
+#endif
+    }
+}
+
+
+public func sen(_ str: any CustomStringConvertible) -> some CustomStringConvertible {
+    SensitiveString(value: str)
+}
+
+public func sen(_ err: any Error) -> some CustomStringConvertible {
+    sen(err as CustomStringConvertible)
 }

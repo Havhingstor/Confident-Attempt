@@ -39,11 +39,7 @@ public extension Habit {
         }
         
         if calculatedDayEval {
-#if DEBUG
-            logger().info("Calculating Day Eval for a second time: StoredDayEval \(self.storedDayEval?.description ?? "N/A") - Base: \(base.description)")
-#else
-            logger().info("Calculating Day Eval for a second time")
-#endif
+        logger().info("Calculating Day Eval for a second time: StoredDayEval \(sen(self.storedDayEval?.description ?? "N/A")) - Base: \(sen(base.description))")
         }
         
         calculatedDayEval = true
@@ -73,11 +69,7 @@ public extension Habit {
         }
         
         if calculatedTotalEval {
-#if DEBUG
-            logger().info("Calculating Total Eval for a second time: StoredDayEval \(self.storedEval?.description ?? "N/A") - Base: \(base.description)")
-#else
-            logger().info("Calculating Total Eval for a second time")
-#endif
+            logger().info("Calculating Total Eval for a second time: StoredDayEval \(sen(self.storedEval?.description ?? "N/A")) - Base: \(sen(base.description))")
         }
         
         calculatedTotalEval = true
@@ -111,11 +103,7 @@ public extension Habit {
         }
         
         if calculatedDayEval {
-#if DEBUG
-            logger().info("Calculating Prediction for a second time: StoredDayEval \(self.storedPrediction?.description ?? "N/A") - Base: \(base.description)")
-#else
-            logger().info("Calculating Prediction for a second time")
-#endif
+            logger().info("Calculating Prediction for a second time: StoredDayEval \(sen(self.storedPrediction?.description ?? "N/A")) - Base: \(sen(base.description))")
         }
         
         calculatedDayEval = true
@@ -141,7 +129,11 @@ public extension Habit {
 // MARK: - Day Eval Outside
 
 private func fillStoredDayEval(_ base: inout StoredDayEval) {
-    base.value = Double(base.dayResult) / base.goal.getAsDaily(forDate: base.day)
+    var divisor = base.goal.getAsDaily(forDate: base.day)
+    if divisor == 0 {
+        divisor = 1
+    }
+    base.value = Double(base.dayResult) / divisor
 }
 
 // MARK: - Total Eval Outside
@@ -149,9 +141,13 @@ private func fillStoredDayEval(_ base: inout StoredDayEval) {
 private func fillStoredEval(_ base: inout StoredEval, _ dayResults: [DateComponents: UInt], _ firstDay: DateComponents) {
     let (totalGoal, beforeStart) = getExpectedOutside(base.from, base.to, base.goal, dayResults, firstDay)
     
-    guard let totalGoal else {
+    guard var totalGoal else {
         logger().error("Couldn't calculate goal. Returning Evaluation 0")
         return
+    }
+    
+    if totalGoal == 0 {
+        totalGoal = 1
     }
     
     let total = getTotalOutside(beforeStart, base.to, dayResults, base.dayDefault)
@@ -187,7 +183,7 @@ private func fillStoredPrediction(_ base: inout StoredPrediction, _ dayResults: 
     let actualValueToday = getDayOutside(referenceDate, dayResults, dayDefault)
     if completions > actualValueToday, actualValueToday >= dayDefault {
         currentTotal -= actualValueToday
-        currentTotal += completions
+        currentTotal.addSatInt(completions)
     }
     
     outer: while beforeStart < referenceDate {
@@ -231,7 +227,7 @@ private func fillStoredPrediction(_ base: inout StoredPrediction, _ dayResults: 
             guard let next = bsIter.addingDays(1) else { break outer }
             bsIter = next
             
-            fellOut += getDayOutside(bsIter, dayResults, dayDefault)
+            fellOut.addSatInt(getDayOutside(bsIter, dayResults, dayDefault))
         }
         
         var completions = UInt(goal.getAsDaily(forDate: currentEndDate).rounded(.up))
@@ -242,7 +238,7 @@ private func fillStoredPrediction(_ base: inout StoredPrediction, _ dayResults: 
         let newIn = max(getDayOutside(currentEndDate, dayResults, dayDefault), completions)
         
         currentTotal -= fellOut
-        currentTotal += newIn
+        currentTotal.addSatInt(newIn)
     }
     
     base.value = (resultYellow, resultGreen)
@@ -266,10 +262,10 @@ private func getExpectedOutside(_ from: CalculationStart, _ to: DateComponents, 
 private func getTotalOutside(_ beforeStart: DateComponents, _ to: DateComponents, _ dayResults: [DateComponents: UInt], _ dayDefault: UInt) -> UInt {
     let filteredDays = dayResults.filter { $0.key > beforeStart && $0.key <= to }
     let count = filteredDays.count
-    let directlySetValue = filteredDays.reduce(0) { $0 + UInt($1.value) }
+    let directlySetValue = filteredDays.reduce(UInt(0)) {$0.addSat(UInt($1.value)) }
     let totalDays = to.daysSince(beforeStart) ?? 0
     
-    return directlySetValue + UInt(clamping: totalDays - count) * dayDefault
+    return directlySetValue.addSat(UInt(clamping: totalDays.subSat(count)).mulSat(dayDefault))
 }
 
 private func getTotalOutside(_ from: CalculationStart, _ to: DateComponents,
@@ -344,13 +340,18 @@ private func getProportionOfGoalPeriod(_ beforeStart: DateComponents, _ to: Date
             return nil
         }
         
+        if daysInPeriod == 0 {
+            logger().error("There are 0 days between the two period starting days \(currentStartDate.dc) and \(nextStartDate.dc), can't calculate the proportion of the goal period!")
+            return nil
+        }
+        
         if totalRemainingDays >= daysInPeriod {
             result += 1.0
         } else {
             result += Double(totalRemainingDays) / Double(daysInPeriod)
         }
         
-        totalRemainingDays -= daysInPeriod
+        totalRemainingDays.subSatInt(daysInPeriod)
         currentStartDate = nextStartDate
     }
     
