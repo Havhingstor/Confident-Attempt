@@ -106,7 +106,7 @@ struct SettingsView: View {
                     showIOAlert = true
                 case let .failure(failure):
                     logger().error("Couldn't save: \(failure)")
-                    ioTitle = "settings.export.fail-\(failure.localizedDescription)"
+                    ioTitle = "settings.export.fail.save-\(failure.localizedDescription)"
                     showIOAlert = true
                 }
             }

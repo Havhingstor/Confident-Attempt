@@ -1607,18 +1607,50 @@
         }
       }
     },
-    "settings.export.fail-%@" : {
+    "settings.export.fail.encoding-%@" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gewohnheiten können nicht exportiert werden: %@"
+            "value" : "Gewohnheiten können nicht exportiert werden: Kodierung fehlgeschlagen: %@"
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Habits can't be exported: %@"
+            "value" : "Habits can't be exported: Encoding failed: %@"
+          }
+        }
+      }
+    },
+    "settings.export.fail.fetch-%@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gewohnheiten können nicht exportiert werden: Gewohnheiten können nicht vor dem Exportieren geladen werden: %@"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Habits can't be exported: Habits can’t be loaded before export: %@"
+          }
+        }
+      }
+    },
+    "settings.export.fail.save-%@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gewohnheiten können nicht exportiert werden: Datei kann nicht gespeichert werden: %@"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Habits can't be exported: Can’t be saved: %@"
           }
         }
       }
@@ -1687,6 +1719,22 @@
         }
       }
     },
+    "settings.import.fail.decode-%@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gewohnheiten können nicht importiert werden: Gewohnheiten können nicht aus der Datei dekodiert werden: %@"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Habits can't be imported: Can’t decode habits from the file: %@"
+          }
+        }
+      }
+    },
     "settings.import.fail.directory" : {
       "localizations" : {
         "de" : {
@@ -1699,6 +1747,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Habits can't be imported: App can't get access to directory"
+          }
+        }
+      }
+    },
+    "settings.import.fail.load-%@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gewohnheiten können nicht importiert werden: Datei kann nicht geladen werden: %@"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Habits can't be imported: Can’t load the file: %@"
+          }
+        }
+      }
+    },
+    "settings.import.fail.store-%@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gewohnheiten können nicht importiert werden: Gewohnheiten können gespeichert werden: %@"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Habits can't be imported: Can’t store the habits: %@"
           }
         }
       }

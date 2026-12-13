@@ -132,50 +132,76 @@ extension SettingsView {
 
         func getAsFile(context: ModelContext) -> HabitListFile? {
             let descriptor = FetchDescriptor<Habit>()
+            var habits = [Habit]()
 
             do {
-                let habits = try context.fetch(descriptor)
+                habits = try context.fetch(descriptor)
+            } catch let e {
+                logger().error("Error when fetching habits before converting: \(e)")
+                ioError = "settings.export.fail.fetch-\(e.localizedDescription)"
+                ioErrorShown = true
+                return nil
+            }
+            
+            do {
                 return try HabitListFile(values: habits)
             } catch let e {
                 logger().error("Error when converting habits to JSON: \(e)")
-                ioError = "settings.export.fail-\(e.localizedDescription)"
+                ioError = "settings.export.fail.encoding-\(e.localizedDescription)"
                 ioErrorShown = true
                 return nil
             }
         }
 
         func loadFromFile(_ url: URL, context: ModelContext, markHabits: Bool) {
+            var data = Data()
+            var habits = [Habit]()
             do {
-                let data = try Data(contentsOf: url)
-                let habits = try JSONDecoder().decode([Habit].self, from: data)
-                
-                var illegalValues = 0
-
-                for habit in habits {
-                    if !Habit.testValues(limit: habit.limit, goal: habit.goal) {
-                        illegalValues += 1
-                    }
-                    if markHabits {
-                        habit.name += " (Imported)"
-                    }
-                    context.insert(habit)
-                }
-
-                try context.save()
-
-                logger().info("\(habits.count) habits have been imported successfully - illegal values: \(illegalValues)")
-                
-                if illegalValues == 0 {
-                    ioError = "settings.import.success-\(habits.count)"
-                } else {
-                    ioError = "settings.import.success-\(habits.count)-\(illegalValues)"
-                }
-                ioErrorShown = true
+                data = try Data(contentsOf: url)
             } catch let e {
-                logger().error("Can't load habits: \(e)")
-                ioError = "settings.import.fail-\(e.localizedDescription)"
+                logger().error("Can't load file: \(e)")
+                ioError = "settings.import.fail.load-\(e.localizedDescription)"
                 ioErrorShown = true
+                return
             }
+            do {
+                habits = try JSONDecoder().decode([Habit].self, from: data)
+            } catch let e {
+                logger().error("Can't decode habits: \(e)")
+                ioError = "settings.import.fail.decode-\(e.localizedDescription)"
+                ioErrorShown = true
+                return
+            }
+                
+            var illegalValues = 0
+
+            for habit in habits {
+                if !Habit.testValues(limit: habit.limit, goal: habit.goal) {
+                    illegalValues += 1
+                }
+                if markHabits {
+                    habit.name += " (Imported)"
+                }
+                context.insert(habit)
+            }
+
+            do {
+                try context.save()
+            } catch let e {
+                logger().error("Can't store habits: \(e)")
+                ioError = "settings.import.fail.store-\(e.localizedDescription)"
+                ioErrorShown = true
+                return
+            }
+
+            logger().info("\(habits.count) habits have been imported successfully - illegal values: \(illegalValues)")
+            
+            if illegalValues == 0 {
+                ioError = "settings.import.success-\(habits.count)"
+            } else {
+                ioError = "settings.import.success-\(habits.count)-\(illegalValues)"
+            }
+            ioErrorShown = true
         }
     }
 
