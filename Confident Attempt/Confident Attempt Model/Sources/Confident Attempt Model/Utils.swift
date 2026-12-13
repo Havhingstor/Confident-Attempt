@@ -75,11 +75,11 @@ extension DateComponents: @retroactive Comparable {
     }
 
     func cleanEq(_ other: DateComponents) -> Bool {
-        self.cleaned == other.cleaned
+        cleaned == other.cleaned
     }
 }
 
-extension FixedWidthInteger {
+public extension FixedWidthInteger {
     func addWithoutOverflow(_ other: Self) -> Self {
         let result = addingReportingOverflow(other)
 
@@ -99,10 +99,10 @@ extension FixedWidthInteger {
             return result.partialValue
         }
     }
-    
+
     func addSat(_ other: Self) -> Self {
         let result = addingReportingOverflow(other)
-        
+
         if result.overflow {
             if other > 0 {
                 return Self.max
@@ -113,14 +113,14 @@ extension FixedWidthInteger {
             return result.partialValue
         }
     }
-    
+
     mutating func addSatInt(_ other: Self) {
         self = addSat(other)
     }
-    
+
     func subSat(_ other: Self) -> Self {
         let result = subtractingReportingOverflow(other)
-        
+
         if result.overflow {
             if other > 0 {
                 return Self.min
@@ -131,14 +131,14 @@ extension FixedWidthInteger {
             return result.partialValue
         }
     }
-    
+
     mutating func subSatInt(_ other: Self) {
         self = subSat(other)
     }
-    
+
     func mulSat(_ other: Self) -> Self {
         let result = multipliedReportingOverflow(by: other)
-        
+
         if result.overflow {
             if (other > 0) == (self > 0) {
                 return Self.max
@@ -149,9 +149,22 @@ extension FixedWidthInteger {
             return result.partialValue
         }
     }
-    
+
     mutating func mulSatInt(_ other: Self) {
         self = mulSat(other)
+    }
+
+    static func clamped(_ input: Double) -> Self {
+        guard input.isFinite else {
+            if input > 0 {
+                return .max
+            } else {
+                return .min
+            }
+        }
+        guard input < Double(.max) else { return .max }
+        guard input > Double(.min) else { return .min }
+        return Self(input)
     }
 }
 
@@ -169,7 +182,7 @@ func logger(_ category: String = "Habit") -> Logger {
 
 public struct SensitiveString: CustomStringConvertible {
     fileprivate var value: any CustomStringConvertible
-    
+
     public var description: String {
 #if DEBUG
         value.description
@@ -178,7 +191,6 @@ public struct SensitiveString: CustomStringConvertible {
 #endif
     }
 }
-
 
 public func sen(_ str: any CustomStringConvertible) -> some CustomStringConvertible {
     SensitiveString(value: str)

@@ -39,7 +39,7 @@ public extension Habit {
         }
         
         if calculatedDayEval {
-        logger().info("Calculating Day Eval for a second time: StoredDayEval \(sen(self.storedDayEval?.description ?? "N/A")) - Base: \(sen(base.description))")
+            logger().info("Calculating Day Eval for a second time: StoredDayEval \(sen(self.storedDayEval?.description ?? "N/A")) - Base: \(sen(base.description))")
         }
         
         calculatedDayEval = true
@@ -175,7 +175,7 @@ private func fillStoredPrediction(_ base: inout StoredPrediction, _ dayResults: 
     
     // Today should also be set to at least completions
     // IF today's number of completions isn't lower than the default one
-    var completions = UInt(goal.getAsDaily(forDate: currentEndDate).rounded(.up))
+    var completions = UInt.clamped(goal.getAsDaily(forDate: currentEndDate).rounded(.up))
     if let lim = limit, lim < completions {
         completions = lim
     }
@@ -230,7 +230,7 @@ private func fillStoredPrediction(_ base: inout StoredPrediction, _ dayResults: 
             fellOut.addSatInt(getDayOutside(bsIter, dayResults, dayDefault))
         }
         
-        var completions = UInt(goal.getAsDaily(forDate: currentEndDate).rounded(.up))
+        var completions = UInt.clamped(goal.getAsDaily(forDate: currentEndDate).rounded(.up))
         if let lim = limit, lim < completions {
             completions = lim
         }
@@ -262,7 +262,7 @@ private func getExpectedOutside(_ from: CalculationStart, _ to: DateComponents, 
 private func getTotalOutside(_ beforeStart: DateComponents, _ to: DateComponents, _ dayResults: [DateComponents: UInt], _ dayDefault: UInt) -> UInt {
     let filteredDays = dayResults.filter { $0.key > beforeStart && $0.key <= to }
     let count = filteredDays.count
-    let directlySetValue = filteredDays.reduce(UInt(0)) {$0.addSat(UInt($1.value)) }
+    let directlySetValue = filteredDays.reduce(UInt(0)) { $0.addSat(UInt($1.value)) }
     let totalDays = to.daysSince(beforeStart) ?? 0
     
     return directlySetValue.addSat(UInt(clamping: totalDays.subSat(count)).mulSat(dayDefault))

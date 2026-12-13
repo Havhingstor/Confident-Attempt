@@ -89,7 +89,7 @@ class Preferences {
         if let periodAmount = defaults.object(forKey: "periodAmount") as? Int {
             self.periodAmount = periodAmount
         }
-        if let redZone = defaults.object(forKey: "redZone") as? Double {
+        if let redZone = defaults.object(forKey: "redZone") as? Double, redZone <= 1.0, redZone >= 0.0 {
             self.redZone = redZone
         }
         if let dayStart = RawDateComponents(rawValue: defaults.string(forKey: "dayStart") ?? "") {

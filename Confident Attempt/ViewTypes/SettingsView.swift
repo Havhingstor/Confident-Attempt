@@ -150,7 +150,6 @@ struct SettingsView: View {
         }
 
         viewModel.loadFromFile(url, context: modelContext, markHabits: addMark)
-
     }
 }
 

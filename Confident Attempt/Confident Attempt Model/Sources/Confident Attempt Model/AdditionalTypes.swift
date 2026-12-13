@@ -70,13 +70,13 @@ public enum CalculationStart: Codable, Equatable {
     func getAsDateComponents() -> DateComponents {
         switch self {
         case let .days(number):
-            DateComponents(day: -Int(number))
+            DateComponents(day: -Int(clamping: number))
         case let .weeks(number):
-                DateComponents(day: -Int(number * 7))
+            DateComponents(day: -Int(clamping: number.mulSat(7)))
         case let .months(number):
-            DateComponents(month: -Int(number))
+            DateComponents(month: -Int(clamping: number))
         case let .years(number):
-            DateComponents(year: -Int(number))
+            DateComponents(year: -Int(clamping: number))
         }
     }
 

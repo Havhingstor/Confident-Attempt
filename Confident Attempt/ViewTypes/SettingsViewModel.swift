@@ -142,7 +142,7 @@ extension SettingsView {
                 ioErrorShown = true
                 return nil
             }
-            
+
             do {
                 return try HabitListFile(values: habits)
             } catch let e {
@@ -172,7 +172,7 @@ extension SettingsView {
                 ioErrorShown = true
                 return
             }
-                
+
             var illegalValues = 0
 
             for habit in habits {
@@ -195,7 +195,7 @@ extension SettingsView {
             }
 
             logger().info("\(habits.count) habits have been imported successfully - illegal values: \(illegalValues)")
-            
+
             if illegalValues == 0 {
                 ioError = "settings.import.success-\(habits.count)"
             } else {

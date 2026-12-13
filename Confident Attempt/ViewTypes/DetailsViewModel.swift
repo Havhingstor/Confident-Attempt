@@ -66,7 +66,7 @@ extension DetailsView {
                   let daysInBetween = referenceDate.daysSince(firstDay),
                   let firstDayDate = firstDay.asDate else { return "" }
 
-            let totalDays = UInt(clamping: daysInBetween + 1)
+            let totalDays = UInt(clamping: daysInBetween.addSat(1))
 
             let totalDaysStr = numberAsText(totalDays)
 
