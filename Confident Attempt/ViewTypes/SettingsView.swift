@@ -138,6 +138,10 @@ struct SettingsView: View {
 
     func importHabitFile(url: URL, addMark: Bool) {
         let gotAccess = url.startAccessingSecurityScopedResource()
+        defer {
+            url.stopAccessingSecurityScopedResource()
+        }
+
         if !gotAccess {
             logger().error("Can't get access to import directory")
             ioTitle = "settings.import.fail.directory"
@@ -147,7 +151,6 @@ struct SettingsView: View {
 
         viewModel.loadFromFile(url, context: modelContext, markHabits: addMark)
 
-        url.stopAccessingSecurityScopedResource()
     }
 }
 
