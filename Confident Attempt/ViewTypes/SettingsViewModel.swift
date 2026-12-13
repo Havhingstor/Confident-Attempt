@@ -148,8 +148,13 @@ extension SettingsView {
             do {
                 let data = try Data(contentsOf: url)
                 let habits = try JSONDecoder().decode([Habit].self, from: data)
+                
+                var illegalValues = 0
 
                 for habit in habits {
+                    if !Habit.testValues(limit: habit.limit, goal: habit.goal) {
+                        illegalValues += 1
+                    }
                     if markHabits {
                         habit.name += " (Imported)"
                     }
@@ -158,8 +163,13 @@ extension SettingsView {
 
                 try context.save()
 
-                logger().info("\(habits.count) habits have been imported successfully")
-                ioError = "settings.import.success-\(habits.count)"
+                logger().info("\(habits.count) habits have been imported successfully - illegal values: \(illegalValues)")
+                
+                if illegalValues == 0 {
+                    ioError = "settings.import.success-\(habits.count)"
+                } else {
+                    ioError = "settings.import.success-\(habits.count)-\(illegalValues)"
+                }
                 ioErrorShown = true
             } catch let e {
                 logger().error("Can't load habits: \(e)")
